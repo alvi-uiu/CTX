@@ -11,7 +11,7 @@
 [![Python](https://img.shields.io/badge/python-%E2%89%A53.10-blue.svg)](pyproject.toml)
 [![PRs welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
 
-<img src="cat.png" alt="CTX mascot" width="400">
+<img src="cat.png" alt="CTX mascot" width="600">
 
 </div>
 
