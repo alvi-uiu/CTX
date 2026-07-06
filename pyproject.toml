@@ -1,0 +1,32 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["ctx*"]
+exclude = ["skills*", "tests*"]
+
+[project]
+name = "ctx-agent"
+version = "0.1.0"
+description = "Automatic context injection for AI agents"
+requires-python = ">=3.10"
+dependencies = [
+    "typer>=0.12",
+    "python-frontmatter>=1.1",
+    "scikit-learn>=1.4",
+    "platformdirs>=4.2",
+    "tomli>=2.0; python_version < '3.11'",
+    "tomli-w>=1.0",
+    "rich>=13.0",
+    "fastapi>=0.110",
+    "uvicorn>=0.29",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0",
+]
+
+[project.scripts]
+ctx = "ctx.cli:app"

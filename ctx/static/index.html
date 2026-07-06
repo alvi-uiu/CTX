@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ctx — skill library</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  background: #0d1117;
+  color: #c9d1d9;
+  font-family: "JetBrains Mono", "Fira Code", "Cascadia Code", "Consolas", monospace;
+  font-size: 14px;
+  line-height: 1.5;
+  padding: 20px;
+  max-width: 1100px;
+  margin: 0 auto;
+}
+a { color: #58a6ff; text-decoration: none; }
+a:hover { text-decoration: underline; }
+h1 {
+  font-size: 24px;
+  font-weight: 700;
+  color: #f0f6fc;
+  margin-bottom: 4px;
+}
+h1 span { color: #3fb950; }
+.subtitle { color: #8b949e; font-size: 13px; margin-bottom: 20px; }
+.header-bar {
+  display: flex; justify-content: space-between; align-items: center;
+  border-bottom: 1px solid #30363d; padding-bottom: 12px; margin-bottom: 20px;
+}
+.header-stats { color: #8b949e; font-size: 13px; }
+.header-stats strong { color: #f0f6fc; }
+.btn {
+  background: #21262d; color: #c9d1d9; border: 1px solid #30363d;
+  padding: 6px 14px; font-family: inherit; font-size: 13px; cursor: pointer;
+  border-radius: 4px; transition: background 0.15s;
+}
+.btn:hover { background: #30363d; }
+.btn-primary { background: #238636; border-color: #238636; color: #fff; }
+.btn-primary:hover { background: #2ea043; }
+.btn-danger { background: #21262d; border-color: #30363d; color: #f85149; }
+.btn-danger:hover { background: #f85149; color: #fff; border-color: #f85149; }
+.btn-sm { padding: 3px 10px; font-size: 12px; }
+.top-actions { margin-bottom: 16px; display: flex; gap: 8px; }
+
+/* tabs */
+.tabs { display: flex; gap: 0; margin-bottom: 16px; border-bottom: 1px solid #30363d; }
+.tab {
+  padding: 8px 18px; cursor: pointer; color: #8b949e; font-size: 13px;
+  border-bottom: 2px solid transparent; transition: all 0.15s;
+}
+.tab:hover { color: #c9d1d9; }
+.tab.active { color: #f0f6fc; border-bottom-color: #f78166; }
+
+/* table */
+.table-wrap { border: 1px solid #30363d; border-radius: 6px; overflow: hidden; }
+table { width: 100%; border-collapse: collapse; }
+th {
+  text-align: left; padding: 8px 12px; font-size: 12px; font-weight: 600;
+  color: #8b949e; background: #161b22; border-bottom: 1px solid #30363d;
+  text-transform: uppercase; letter-spacing: 0.5px;
+}
+td { padding: 8px 12px; border-bottom: 1px solid #21262d; font-size: 13px; }
+tr:hover td { background: #161b22; }
+tr:last-child td { border-bottom: none; }
+.cell-id { color: #58a6ff; cursor: pointer; }
+.cell-id:hover { text-decoration: underline; }
+.cell-title { color: #f0f6fc; }
+.tag {
+  display: inline-block; background: #1f2937; color: #79c0ff;
+  padding: 1px 7px; border-radius: 12px; font-size: 11px; margin: 1px 2px;
+}
+.tag-pill { display: inline-block; background: #1f2937; color: #79c0ff; padding: 2px 10px; border-radius: 12px; font-size: 12px; margin: 2px; }
+.score-bar {
+  display: inline-block; height: 6px; border-radius: 3px; background: #238636;
+  margin-right: 6px; vertical-align: middle;
+}
+
+/* panel */
+.panel {
+  border: 1px solid #30363d; border-radius: 6px; padding: 16px; margin-bottom: 16px;
+}
+.panel h3 { font-size: 14px; color: #f0f6fc; margin-bottom: 8px; }
+.panel label { display: block; font-size: 12px; color: #8b949e; margin-bottom: 4px; }
+.panel input, .panel textarea, .panel select {
+  width: 100%; background: #0d1117; color: #c9d1d9; border: 1px solid #30363d;
+  padding: 6px 10px; font-family: inherit; font-size: 13px; border-radius: 4px;
+  margin-bottom: 10px;
+}
+.panel textarea { min-height: 80px; resize: vertical; }
+.panel-row { display: flex; gap: 10px; }
+.panel-row > div { flex: 1; }
+
+/* inject result */
+.inject-result {
+  background: #161b22; border: 1px solid #30363d; border-radius: 6px;
+  padding: 12px; white-space: pre-wrap; font-size: 13px; margin-top: 10px;
+  max-height: 400px; overflow-y: auto;
+}
+.inject-scores { margin-top: 10px; }
+.inject-score-item { margin: 4px 0; font-size: 13px; }
+
+/* editor overlay */
+.overlay {
+  display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+  background: rgba(0,0,0,0.7); z-index: 100;
+}
+.overlay.open { display: block; }
+.overlay-content {
+  background: #161b22; border: 1px solid #30363d; border-radius: 8px;
+  width: 90%; max-width: 700px; margin: 60px auto; padding: 24px;
+  max-height: 80vh; overflow-y: auto;
+}
+.overlay-content h2 { font-size: 18px; margin-bottom: 12px; }
+.overlay-actions { margin-top: 12px; display: flex; gap: 8px; justify-content: flex-end; }
+
+/* empty */
+.empty { color: #8b949e; text-align: center; padding: 40px; font-size: 14px; }
+.empty span { color: #3fb950; }
+</style>
+</head>
+<body>
+
+<div class="header-bar">
+  <div>
+    <h1><span>$</span> ctx <span style="color:#8b949e;font-weight:400;">skill library</span></h1>
+    <div class="subtitle">personal knowledge base for AI agents</div>
+  </div>
+  <div class="header-stats" id="statsBar">
+    <strong id="statCount">0</strong> skills &nbsp;·&nbsp; <span id="statTags"></span>
+  </div>
+</div>
+
+<div class="tabs">
+  <div class="tab active" data-tab="browse" onclick="switchTab('browse')">Browse</div>
+  <div class="tab" data-tab="inject" onclick="switchTab('inject')">Test Inject</div>
+</div>
+
+<!-- BROWSE TAB -->
+<div id="tab-browse">
+  <div class="top-actions">
+    <button class="btn btn-primary" onclick="openEditor()">+ New Skill</button>
+    <button class="btn" onclick="loadSkills()">⟳ Refresh</button>
+  </div>
+  <div class="table-wrap" id="skillsTable">
+    <table>
+      <thead><tr><th>ID</th><th>Title</th><th>Tags</th><th>Updated</th><th></th></tr></thead>
+      <tbody id="skillsBody"></tbody>
+    </table>
+    <div class="empty" id="emptyState">No skills yet. <span>ctx new</span> to create one.</div>
+  </div>
+</div>
+
+<!-- INJECT TAB -->
+<div id="tab-inject" style="display:none">
+  <div class="panel">
+    <h3>Test injection</h3>
+    <label>Prompt</label>
+    <textarea id="injectPrompt" placeholder="Type a prompt to see which skills get injected..."></textarea>
+    <button class="btn btn-primary" onclick="testInject()">Run</button>
+    <div id="injectOutput"></div>
+  </div>
+</div>
+
+<!-- EDITOR OVERLAY -->
+<div class="overlay" id="editorOverlay">
+  <div class="overlay-content">
+    <h2 id="editorTitle">New Skill</h2>
+    <label>ID</label>
+    <input id="editId" placeholder="kebab-case-id">
+    <label>Title</label>
+    <input id="editTitle" placeholder="Human readable title">
+    <div class="panel-row">
+      <div><label>Tags (comma-separated)</label><input id="editTags" placeholder="python, errors"></div>
+      <div><label>Triggers (comma-separated)</label><input id="editTriggers" placeholder="exception, raise"></div>
+    </div>
+    <label>Dependencies (comma-separated skill IDs)</label>
+    <input id="editDeps" placeholder="python-basics, logging">
+    <label>Content</label>
+    <textarea id="editContent" rows="8" placeholder="Skill content..."></textarea>
+    <div class="overlay-actions">
+      <button class="btn" onclick="closeEditor()">Cancel</button>
+      <button class="btn btn-danger" id="deleteBtn" onclick="deleteSkill()" style="display:none">Delete</button>
+      <button class="btn btn-primary" onclick="saveSkill()">Save</button>
+    </div>
+  </div>
+</div>
+
+<script>
+let editingId = null;
+
+async function api(path, opts = {}) {
+  const res = await fetch(path, { headers: { 'Content-Type': 'application/json' }, ...opts });
+  if (!res.ok) { const e = await res.json().catch(() => ({ detail: res.statusText })); throw new Error(e.detail || 'API error'); }
+  return res.status === 204 ? null : res.json();
+}
+
+function switchTab(name) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.tab === name));
+  document.querySelectorAll('[id^="tab-"]').forEach(el => el.style.display = el.id === `tab-${name}` ? '' : 'none');
+  if (name === 'browse') loadSkills();
+}
+
+async function loadSkills() {
+  const skills = await api('/api/skills');
+  const stats = await api('/api/stats');
+  document.getElementById('statCount').textContent = stats.total;
+  document.getElementById('statTags').textContent = Object.entries(stats.tags).slice(0, 8).map(([k, v]) => `${k}(${v})`).join('  ');
+  const tbody = document.getElementById('skillsBody');
+  const empty = document.getElementById('emptyState');
+  tbody.innerHTML = '';
+  if (!skills.length) { empty.style.display = ''; return; }
+  empty.style.display = 'none';
+  skills.forEach(s => {
+    const tags = (s.tags || []).map(t => `<span class="tag">${t}</span>`).join('');
+    tbody.innerHTML += `<tr>
+      <td class="cell-id" onclick="editSkill('${s.id}')">${s.id}</td>
+      <td class="cell-title">${esc(s.title)}</td>
+      <td>${tags}</td>
+      <td style="color:#8b949e;font-size:12px">${s.updated}</td>
+      <td><button class="btn btn-sm" onclick="editSkill('${s.id}')">edit</button></td>
+    </tr>`;
+  });
+}
+
+function esc(s) { const d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
+
+async function testInject() {
+  const prompt = document.getElementById('injectPrompt').value;
+  if (!prompt.trim()) return;
+  const data = await api('/api/inject', { method: 'POST', body: JSON.stringify({ prompt }) });
+  let html = '<div class="inject-result">' + esc(data.enriched) + '</div>';
+  if (data.ranked.length) {
+    html += '<div class="inject-scores"><strong style="font-size:12px;color:#8b949e;">Ranked skills:</strong>';
+    data.ranked.forEach(r => {
+      const pct = Math.round(r.score * 100);
+      html += `<div class="inject-score-item"><span class="score-bar" style="width:${pct}px"></span> ${r.score.toFixed(3)}  ${r.via_dependency ? '[dep] ' : ''}${esc(r.id)} — ${esc(r.title)}</div>`;
+    });
+    html += '</div>';
+  }
+  document.getElementById('injectOutput').innerHTML = html;
+}
+
+function openEditor() {
+  editingId = null;
+  document.getElementById('editorTitle').textContent = 'New Skill';
+  document.getElementById('editId').value = ''; document.getElementById('editId').disabled = false;
+  document.getElementById('editTitle').value = ''; document.getElementById('editTags').value = '';
+  document.getElementById('editTriggers').value = ''; document.getElementById('editDeps').value = '';
+  document.getElementById('editContent').value = ''; document.getElementById('deleteBtn').style.display = 'none';
+  document.getElementById('editorOverlay').classList.add('open');
+}
+
+async function editSkill(id) {
+  editingId = id;
+  const s = await api(`/api/skills/${id}`);
+  document.getElementById('editorTitle').textContent = 'Edit Skill';
+  document.getElementById('editId').value = s.id; document.getElementById('editId').disabled = true;
+  document.getElementById('editTitle').value = s.title;
+  document.getElementById('editTags').value = (s.tags || []).join(', ');
+  document.getElementById('editTriggers').value = (s.triggers || []).join(', ');
+  document.getElementById('editDeps').value = (s.dependencies || []).join(', ');
+  document.getElementById('editContent').value = s.content;
+  document.getElementById('deleteBtn').style.display = '';
+  document.getElementById('editorOverlay').classList.add('open');
+}
+
+function closeEditor() { document.getElementById('editorOverlay').classList.remove('open'); }
+
+async function saveSkill() {
+  const body = {
+    id: document.getElementById('editId').value.trim(),
+    title: document.getElementById('editTitle').value.trim(),
+    content: document.getElementById('editContent').value.trim(),
+    tags: document.getElementById('editTags').value.split(',').map(s => s.trim()).filter(Boolean),
+    triggers: document.getElementById('editTriggers').value.split(',').map(s => s.trim()).filter(Boolean),
+    dependencies: document.getElementById('editDeps').value.split(',').map(s => s.trim()).filter(Boolean),
+  };
+  if (!body.id) { alert('ID is required'); return; }
+  if (!body.title) { alert('Title is required'); return; }
+  if (editingId) {
+    await api(`/api/skills/${editingId}`, { method: 'PUT', body: JSON.stringify(body) });
+  } else {
+    await api('/api/skills', { method: 'POST', body: JSON.stringify(body) });
+  }
+  closeEditor();
+  loadSkills();
+}
+
+async function deleteSkill() {
+  if (!editingId) return;
+  if (!confirm(`Delete skill '${editingId}'?`)) return;
+  await api(`/api/skills/${editingId}`, { method: 'DELETE' });
+  closeEditor();
+  loadSkills();
+}
+
+loadSkills();
+</script>
+</body>
+</html>
